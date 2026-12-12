@@ -37,7 +37,7 @@
 </head>
 <body class="bg-[#090d16] text-slate-100 font-sans antialiased min-h-screen selection:bg-sky-500/30 selection:text-sky-200">
 
-  <!-- Toast Notification Container (Replaces alert) -->
+  <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Top Navigation Header -->
@@ -61,7 +61,7 @@
 
       <!-- Primary Actions -->
       <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Export JSON -->
+        <!-- Export JSON (Available to everyone) -->
         <button onclick="exportLibrary()" title="Export backup JSON" class="px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/70 text-xs sm:text-sm font-medium flex items-center gap-2 transition active:scale-95">
           <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -69,8 +69,8 @@
           <span class="hidden md:inline">Export</span>
         </button>
 
-        <!-- Import JSON -->
-        <label title="Import backup JSON" class="cursor-pointer px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/70 text-xs sm:text-sm font-medium flex items-center gap-2 transition active:scale-95">
+        <!-- Import JSON (Admin Only) -->
+        <label id="import-btn" title="Import backup JSON to cloud" class="hidden cursor-pointer px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/70 text-xs sm:text-sm font-medium flex items-center gap-2 transition active:scale-95">
           <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
           </svg>
@@ -78,12 +78,28 @@
           <input type="file" id="import-file-input" accept=".json" class="hidden" onchange="importLibrary(event)" />
         </label>
 
-        <!-- Add Game CTA -->
-        <button onclick="openModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-sky-500/25 flex items-center gap-2 transition active:scale-95">
+        <!-- Add Game CTA (Admin Only) -->
+        <button id="add-game-btn" onclick="openModal()" class="hidden px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-sky-500/25 flex items-center gap-2 transition active:scale-95">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
           </svg>
           <span>Add Game</span>
+        </button>
+
+        <!-- Admin Sign In Button (Logged Out) -->
+        <button id="login-btn" onclick="openLoginModal()" title="Admin Sign In" class="px-3.5 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/80 text-xs sm:text-sm font-medium flex items-center gap-2 transition active:scale-95">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span>Admin</span>
+        </button>
+
+        <!-- Admin Sign Out Button (Logged In) -->
+        <button id="logout-btn" onclick="logoutAdmin()" title="Sign Out" class="hidden px-3 py-2.5 rounded-xl bg-emerald-950/70 hover:bg-rose-950/80 text-emerald-300 hover:text-rose-300 border border-emerald-700/50 hover:border-rose-700/60 text-xs sm:text-sm font-medium flex items-center gap-2 transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span class="hidden sm:inline">Sign Out</span>
         </button>
       </div>
     </div>
@@ -197,12 +213,18 @@
       </div>
     </section>
 
-    <!-- Results Count & Sample Reset Option -->
+    <!-- Results Count & Admin Clear Option -->
     <div class="flex items-center justify-between text-xs text-slate-400 px-1">
-      <span id="showing-count">Showing 0 games</span>
-      <button id="clear-samples-btn" onclick="confirmClearAll()" class="text-slate-500 hover:text-rose-400 transition underline underline-offset-4">
+      <span id="showing-count">Connecting to Vault cloud...</span>
+      <button id="clear-samples-btn" onclick="confirmClearAll()" class="hidden text-slate-500 hover:text-rose-400 transition underline underline-offset-4">
         Clear library
       </button>
+    </div>
+
+    <!-- Loading Skeleton / Spinner -->
+    <div id="loading-state" class="flex flex-col items-center justify-center py-16 text-slate-400 gap-3">
+      <div class="w-8 h-8 border-2 border-sky-500 border-t-transparent rounded-full animate-spin"></div>
+      <span class="text-xs font-mono">Syncing library from cloud...</span>
     </div>
 
     <!-- Game Cards Grid -->
@@ -217,17 +239,53 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
         </svg>
       </div>
-      <h3 class="text-base font-bold text-white">No games match your filters</h3>
-      <p class="text-sm text-slate-400 mt-1">Try clearing your search filters or add a new game to your personal vault.</p>
-      <button onclick="openModal()" class="mt-5 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition">
+      <h3 class="text-base font-bold text-white">No games found</h3>
+      <p id="empty-state-desc" class="text-sm text-slate-400 mt-1">There are no games matching your current filters.</p>
+      <button id="empty-add-btn" onclick="openModal()" class="hidden mt-5 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition">
         + Add Your First Game
       </button>
     </div>
   </main>
 
+  <!-- Admin Sign-In Modal -->
+  <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-[#0f172a] border border-slate-700/80 rounded-3xl w-full max-w-sm shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h2 class="text-base font-bold text-white flex items-center gap-2">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          Admin Sign In
+        </h2>
+        <button onclick="closeLoginModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="login-form" onsubmit="handleAdminLogin(event)" class="p-6 space-y-4">
+        <div>
+          <label for="admin-email" class="block text-xs font-semibold text-slate-300 mb-1">Admin Email</label>
+          <input type="email" id="admin-email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+        </div>
+        <div>
+          <label for="admin-password" class="block text-xs font-semibold text-slate-300 mb-1">Password</label>
+          <input type="password" id="admin-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+        </div>
+        <p id="login-error" class="hidden text-xs text-rose-400 bg-rose-950/60 border border-rose-800/60 rounded-lg px-3 py-2"></p>
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeLoginModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">Cancel</button>
+          <button type="submit" id="login-submit-btn" class="px-5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white text-xs font-semibold shadow-lg shadow-sky-500/20 transition">
+            Unlock Editing
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Add / Edit Game Modal -->
   <div id="game-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto">
-    <div class="bg-[#0f172a] border border-slate-700/80 rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden my-auto animate-fade-in">
+    <div class="bg-[#0f172a] border border-slate-700/80 rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden my-auto">
       <!-- Modal Header -->
       <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
         <h2 id="modal-title" class="text-lg font-bold text-white">Add Game to Vault</h2>
@@ -338,7 +396,7 @@
           <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition">
             Cancel
           </button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white text-sm font-semibold shadow-lg shadow-sky-500/20 transition">
+          <button type="submit" id="save-game-btn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white text-sm font-semibold shadow-lg shadow-sky-500/20 transition">
             Save Game
           </button>
         </div>
@@ -346,7 +404,7 @@
     </div>
   </div>
 
-  <!-- Confirmation Dialog Modal (Replaces confirm()) -->
+  <!-- Confirmation Dialog Modal -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
     <div class="bg-[#0f172a] border border-slate-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
       <h3 id="confirm-title" class="text-base font-bold text-white">Are you sure?</h3>
@@ -358,106 +416,141 @@
     </div>
   </div>
 
-  <script>
-    // ==========================================
-    // STATE & STARTER DATA
-    // ==========================================
-    const STORAGE_KEY = 'vault_personal_game_library_v1';
+  <!-- Firebase Modular SDK (Browser ES Module) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      writeBatch
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-    const STARTER_GAMES = [
-      {
-        id: 'sample-1',
-        title: 'Cyberpunk 2077: Phantom Liberty',
-        platform: 'Steam',
-        status: 'Completed',
-        genre: 'Action RPG, Sci-Fi',
-        hours: 94.5,
-        rating: 9.5,
-        coverUrl: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/library_600x900_2x.jpg',
-        notes: 'Finished Dogtown storyline. Incredible atmosphere and build variety.',
-        addedAt: Date.now() - 100000
-      },
-      {
-        id: 'sample-2',
-        title: 'Alan Wake 2',
-        platform: 'Epic Games',
-        status: 'Playing',
-        genre: 'Survival Horror',
-        hours: 14,
-        rating: 9.0,
-        coverUrl: 'https://images.igdb.com/igdb/image/upload/t_cover_big/co6jar.jpg',
-        notes: 'Playing through Saga Anderson chapters—sound design is unmatched.',
-        addedAt: Date.now() - 200000
-      },
-      {
-        id: 'sample-3',
-        title: 'Elden Ring',
-        platform: 'Steam',
-        status: 'Completed',
-        genre: 'Souls-like, Open World',
-        hours: 142,
-        rating: 10,
-        coverUrl: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/library_600x900_2x.jpg',
-        notes: 'All remembrance bosses defeated. Ready for Shadow of the Erdtree.',
-        addedAt: Date.now() - 300000
-      },
-      {
-        id: 'sample-4',
-        title: 'Control Ultimate Edition',
-        platform: 'Epic Games',
-        status: 'Backlog',
-        genre: 'Action-Adventure, Sci-Fi',
-        hours: 1.5,
-        rating: 8.5,
-        coverUrl: 'https://cdn.cloudflare.steamstatic.com/steam/apps/870780/library_600x900_2x.jpg',
-        notes: 'Claimed on Epic—next up right after finishing Alan Wake 2.',
-        addedAt: Date.now() - 400000
-      },
-      {
-        id: 'sample-5',
-        title: 'Hades II',
-        platform: 'Steam',
-        status: 'Playing',
-        genre: 'Roguelike, Action',
-        hours: 28,
-        rating: 9.0,
-        coverUrl: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1145350/library_600x900_2x.jpg',
-        notes: 'Surface runs are brutal but addictive.',
-        addedAt: Date.now() - 500000
-      }
-    ];
+    // Your web app's Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyDvVSS5PLrwyojncH8woe2QbIZacGq8Ank",
+      authDomain: "game-vault-38b3e.firebaseapp.com",
+      projectId: "game-vault-38b3e",
+      storageBucket: "game-vault-38b3e.firebasestorage.app",
+      messagingSenderId: "160916472307",
+      appId: "1:160916472307:web:6939bf4a1c00bfddb49286",
+      measurementId: "G-48BGNNVW9H"
+    };
 
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const gamesCol = collection(db, 'games');
+
+    // ==========================================
+    // STATE
+    // ==========================================
     let games = [];
+    let isAdmin = false;
+    let isInitialLoad = true;
     let currentPlatformFilter = 'All';
     let currentStatusFilter = 'All';
 
     // ==========================================
-    // INITIALIZATION & STORAGE
+    // AUTHENTICATION LISTENER & ACTIONS
     // ==========================================
-    function init() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved !== null) {
-          games = JSON.parse(saved);
-        } else {
-          games = [...STARTER_GAMES];
-          persistGames();
-        }
-      } catch (e) {
-        console.error('Failed to load games from localStorage:', e);
-        games = [...STARTER_GAMES];
+    onAuthStateChanged(auth, (user) => {
+      isAdmin = !!user;
+      updateAdminUI();
+      if (!isInitialLoad) {
+        renderAll();
       }
-      updateFilterButtonStyles();
-      renderAll();
+    });
+
+    function updateAdminUI() {
+      document.getElementById('login-btn').classList.toggle('hidden', isAdmin);
+      document.getElementById('logout-btn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('add-game-btn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('import-btn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('clear-samples-btn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('empty-add-btn').classList.toggle('hidden', !isAdmin);
     }
 
-    function persistGames() {
+    window.openLoginModal = function () {
+      document.getElementById('login-form').reset();
+      document.getElementById('login-error').classList.add('hidden');
+      const modal = document.getElementById('login-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('admin-email').focus(), 50);
+    };
+
+    window.closeLoginModal = function () {
+      const modal = document.getElementById('login-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.handleAdminLogin = async function (event) {
+      event.preventDefault();
+      const email = document.getElementById('admin-email').value.trim();
+      const password = document.getElementById('admin-password').value;
+      const errorEl = document.getElementById('login-error');
+      const submitBtn = document.getElementById('login-submit-btn');
+
+      errorEl.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Signing in...';
+
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
-      } catch (e) {
-        showToast('Storage quota warning: try using an image URL instead of a large file.', 'error');
+        await signInWithEmailAndPassword(auth, email, password);
+        closeLoginModal();
+        showToast('Signed in as Admin — editing unlocked!');
+      } catch (err) {
+        errorEl.textContent = 'Invalid email or password. Please try again.';
+        errorEl.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Unlock Editing';
       }
-    }
+    };
+
+    window.logoutAdmin = async function () {
+      try {
+        await signOut(auth);
+        showToast('Signed out — read-only mode active');
+      } catch (err) {
+        showToast('Error signing out', 'error');
+      }
+    };
+
+    // ==========================================
+    // FIRESTORE REAL-TIME SYNC
+    // ==========================================
+    onSnapshot(
+      gamesCol,
+      (snapshot) => {
+        games = snapshot.docs.map((docSnap) => ({
+          id: docSnap.id,
+          ...docSnap.data()
+        }));
+        isInitialLoad = false;
+        document.getElementById('loading-state').classList.add('hidden');
+        updateAdminUI();
+        renderAll();
+      },
+      (error) => {
+        console.error('Firestore read error:', error);
+        document.getElementById('loading-state').classList.add('hidden');
+        document.getElementById('showing-count').textContent = 'Unable to connect to database.';
+        showToast('Database connection error. Check Firestore rules.', 'error');
+      }
+    );
 
     // ==========================================
     // RENDERING & STATS
@@ -492,7 +585,6 @@
       const sortBy = document.getElementById('sort-select').value;
 
       let filtered = games.filter(game => {
-        // Platform filter
         if (currentPlatformFilter !== 'All') {
           if (currentPlatformFilter === 'Other') {
             if (game.platform === 'Steam' || game.platform === 'Epic Games') return false;
@@ -501,12 +593,10 @@
           }
         }
 
-        // Status filter
         if (currentStatusFilter !== 'All' && game.status !== currentStatusFilter) {
           return false;
         }
 
-        // Search query
         if (query) {
           const haystack = `${game.title} ${game.genre || ''} ${game.notes || ''}`.toLowerCase();
           if (!haystack.includes(query)) return false;
@@ -515,10 +605,9 @@
         return true;
       });
 
-      // Sorting
       filtered.sort((a, b) => {
         if (sortBy === 'title') {
-          return a.title.localeCompare(b.title);
+          return (a.title || '').localeCompare(b.title || '');
         } else if (sortBy === 'rating') {
           return (parseFloat(b.rating) || 0) - (parseFloat(a.rating) || 0);
         } else if (sortBy === 'hours') {
@@ -575,6 +664,9 @@
       if (filtered.length === 0) {
         grid.innerHTML = '';
         emptyState.classList.remove('hidden');
+        document.getElementById('empty-state-desc').textContent = games.length === 0
+          ? (isAdmin ? 'Your cloud library is empty. Add your first game to get started!' : 'No games have been added to this library yet.')
+          : 'Try clearing your search filters to see more games.';
         return;
       }
 
@@ -584,6 +676,7 @@
         const statusClass = getStatusBadgeStyle(game.status);
         const platformBadge = getPlatformBadge(game.platform);
         const hasRating = parseFloat(game.rating) > 0;
+        const showHoverOverlay = isAdmin || Boolean(game.notes);
 
         return `
           <article class="group bg-[#131c31] border border-slate-800/90 hover:border-sky-500/50 rounded-2xl overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-sky-950/40">
@@ -618,22 +711,26 @@
                 ` : ''}
               </div>
 
-              <!-- Hover Quick Actions Overlay -->
-              <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200 flex flex-col justify-end p-3 gap-2">
-                ${game.notes ? `<p class="text-[11px] text-slate-200 line-clamp-3 bg-slate-950/75 p-2 rounded-lg border border-slate-800/80 backdrop-blur-sm">${escapeHtml(game.notes)}</p>` : ''}
-                <div class="flex items-center gap-1.5">
-                  <button onclick="openModal('${game.id}')" class="flex-1 py-2 px-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-1 transition">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
-                    Edit
-                  </button>
-                  <button onclick="cycleStatus('${game.id}')" title="Cycle Status" class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
-                  </button>
-                  <button onclick="confirmDeleteGame('${game.id}')" title="Delete Game" class="p-2 rounded-xl bg-rose-950/90 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-800/60 transition">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-                  </button>
+              <!-- Hover Notes & Admin Quick Actions Overlay -->
+              ${showHoverOverlay ? `
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200 flex flex-col justify-end p-3 gap-2">
+                  ${game.notes ? `<p class="text-[11px] text-slate-200 line-clamp-4 bg-slate-950/80 p-2 rounded-lg border border-slate-800/80 backdrop-blur-sm">${escapeHtml(game.notes)}</p>` : ''}
+                  ${isAdmin ? `
+                    <div class="flex items-center gap-1.5">
+                      <button onclick="openModal('${game.id}')" class="flex-1 py-2 px-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-1 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                        Edit
+                      </button>
+                      <button onclick="cycleStatus('${game.id}')" title="Cycle Status" class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                      </button>
+                      <button onclick="confirmDeleteGame('${game.id}')" title="Delete Game" class="p-2 rounded-xl bg-rose-950/90 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-800/60 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                      </button>
+                    </div>
+                  ` : ''}
                 </div>
-              </div>
+              ` : ''}
             </div>
 
             <!-- Card Details Footer -->
@@ -648,9 +745,15 @@
               </div>
 
               <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
-                <button onclick="cycleStatus('${game.id}')" title="Click to change status" class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${statusClass} transition hover:brightness-125">
-                  ${escapeHtml(game.status)}
-                </button>
+                ${isAdmin ? `
+                  <button onclick="cycleStatus('${game.id}')" title="Click to change status" class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${statusClass} transition hover:brightness-125">
+                    ${escapeHtml(game.status)}
+                  </button>
+                ` : `
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${statusClass}">
+                    ${escapeHtml(game.status)}
+                  </span>
+                `}
                 <span class="text-[11px] font-mono text-slate-400">
                   ${game.hours > 0 ? `${game.hours}h` : '—'}
                 </span>
@@ -664,21 +767,21 @@
     // ==========================================
     // FILTERS & SORTING
     // ==========================================
-    function setPlatformFilter(platform) {
+    window.setPlatformFilter = function (platform) {
       currentPlatformFilter = platform;
       updateFilterButtonStyles();
       renderGrid();
-    }
+    };
 
-    function setStatusFilter(status) {
+    window.setStatusFilter = function (status) {
       currentStatusFilter = status;
       updateFilterButtonStyles();
       renderGrid();
-    }
+    };
 
-    function handleFilterChange() {
+    window.handleFilterChange = function () {
       renderGrid();
-    }
+    };
 
     function updateFilterButtonStyles() {
       document.querySelectorAll('.filter-platform-btn').forEach(btn => {
@@ -703,7 +806,8 @@
     // ==========================================
     // ADD / EDIT MODAL & IMAGE HANDLING
     // ==========================================
-    function openModal(gameId = null) {
+    window.openModal = function (gameId = null) {
+      if (!isAdmin) return;
       const modal = document.getElementById('game-modal');
       const form = document.getElementById('game-form');
       const modalTitle = document.getElementById('modal-title');
@@ -738,15 +842,15 @@
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-    }
+    };
 
-    function closeModal() {
+    window.closeModal = function () {
       const modal = document.getElementById('game-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
-    }
+    };
 
-    function updateCoverPreview(url) {
+    window.updateCoverPreview = function (url) {
       const preview = document.getElementById('modal-cover-preview');
       const clearBtn = document.getElementById('clear-cover-btn');
       const trimmed = (url || '').trim();
@@ -758,9 +862,9 @@
 
       preview.innerHTML = `<img src="${escapeHtml(trimmed)}" alt="Cover Preview" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<span class=\\'text-xs text-rose-400 p-3 text-center\\'>Invalid image URL</span>'" />`;
       clearBtn.classList.remove('hidden');
-    }
+    };
 
-    function clearCoverImage() {
+    window.clearCoverImage = function () {
       const preview = document.getElementById('modal-cover-preview');
       const clearBtn = document.getElementById('clear-cover-btn');
       document.getElementById('game-cover-url').value = '';
@@ -773,10 +877,10 @@
         </svg>
         <span class="text-[11px] font-medium">3:4 Vertical Cover</span>
       `;
-    }
+    };
 
-    // Compress and resize uploaded cover art via Canvas so localStorage never overflows
-    function handleImageUpload(event) {
+    // Compress and resize uploaded cover art via Canvas so Firestore doc stays well below 1MB
+    window.handleImageUpload = function (event) {
       const file = event.target.files[0];
       if (!file) return;
 
@@ -801,17 +905,22 @@
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
-    }
+    };
 
-    function saveGame(event) {
+    window.saveGame = async function (event) {
       event.preventDefault();
+      if (!isAdmin) return;
 
-      const id = document.getElementById('game-id').value;
+      const existingId = document.getElementById('game-id').value;
       const title = document.getElementById('game-title').value.trim();
       if (!title) return;
 
+      const saveBtn = document.getElementById('save-game-btn');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+
+      const docId = existingId || 'game-' + Date.now();
       const gameData = {
-        id: id || 'game-' + Date.now(),
         title,
         coverUrl: document.getElementById('game-cover-url').value.trim(),
         platform: document.getElementById('game-platform').value,
@@ -820,90 +929,101 @@
         hours: parseFloat(document.getElementById('game-hours').value) || 0,
         rating: parseFloat(document.getElementById('game-rating').value) || 0,
         notes: document.getElementById('game-notes').value.trim(),
-        addedAt: id ? (games.find(g => g.id === id)?.addedAt || Date.now()) : Date.now()
+        addedAt: existingId ? (games.find(g => g.id === existingId)?.addedAt || Date.now()) : Date.now()
       };
 
-      if (id) {
-        const index = games.findIndex(g => g.id === id);
-        if (index !== -1) games[index] = gameData;
-        showToast(`Updated "${title}"`);
-      } else {
-        games.unshift(gameData);
-        showToast(`Added "${title}" to your Vault!`);
+      try {
+        await setDoc(doc(db, 'games', docId), gameData);
+        showToast(existingId ? `Updated "${title}"` : `Added "${title}" to your Vault!`);
+        closeModal();
+      } catch (err) {
+        console.error('Error saving game:', err);
+        showToast('Failed to save game. Ensure you are signed in.', 'error');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save Game';
       }
-
-      persistGames();
-      renderAll();
-      closeModal();
-    }
+    };
 
     // ==========================================
     // QUICK ACTIONS (STATUS CYCLE & DELETE)
     // ==========================================
-    function cycleStatus(id) {
+    window.cycleStatus = async function (id) {
+      if (!isAdmin) return;
       const order = ['Backlog', 'Playing', 'Completed', 'Dropped'];
       const game = games.find(g => g.id === id);
       if (!game) return;
 
       const nextIndex = (order.indexOf(game.status) + 1) % order.length;
-      game.status = order[nextIndex];
-      persistGames();
-      renderAll();
-      showToast(`${game.title} → ${game.status}`);
-    }
+      const nextStatus = order[nextIndex];
+
+      try {
+        await updateDoc(doc(db, 'games', id), { status: nextStatus });
+        showToast(`${game.title} → ${nextStatus}`);
+      } catch (err) {
+        showToast('Failed to update status', 'error');
+      }
+    };
 
     let pendingConfirmAction = null;
 
-    function confirmDeleteGame(id) {
+    window.confirmDeleteGame = function (id) {
+      if (!isAdmin) return;
       const game = games.find(g => g.id === id);
       if (!game) return;
 
       document.getElementById('confirm-title').textContent = 'Remove Game?';
-      document.getElementById('confirm-message').textContent = `Remove "${game.title}" from your library?`;
-      pendingConfirmAction = () => {
-        games = games.filter(g => g.id !== id);
-        persistGames();
-        renderAll();
-        showToast(`Removed "${game.title}"`);
+      document.getElementById('confirm-message').textContent = `Remove "${game.title}" from your shared library?`;
+      pendingConfirmAction = async () => {
+        try {
+          await deleteDoc(doc(db, 'games', id));
+          showToast(`Removed "${game.title}"`);
+        } catch (err) {
+          showToast('Failed to remove game', 'error');
+        }
       };
 
       openConfirmModal();
-    }
+    };
 
-    function confirmClearAll() {
-      if (games.length === 0) return;
+    window.confirmClearAll = function () {
+      if (!isAdmin || games.length === 0) return;
       document.getElementById('confirm-title').textContent = 'Clear Entire Library?';
-      document.getElementById('confirm-message').textContent = 'This will remove all games currently listed. Consider exporting a JSON backup first.';
-      pendingConfirmAction = () => {
-        games = [];
-        persistGames();
-        renderAll();
-        showToast('Library cleared');
+      document.getElementById('confirm-message').textContent = 'This will permanently delete all games from your cloud database. Export a JSON backup first.';
+      pendingConfirmAction = async () => {
+        try {
+          const batch = writeBatch(db);
+          games.forEach(g => batch.delete(doc(db, 'games', g.id)));
+          await batch.commit();
+          showToast('Cloud library cleared');
+        } catch (err) {
+          showToast('Failed to clear library', 'error');
+        }
       };
       openConfirmModal();
-    }
+    };
 
     function openConfirmModal() {
       const modal = document.getElementById('confirm-modal');
-      document.getElementById('confirm-yes-btn').onclick = () => {
-        if (pendingConfirmAction) pendingConfirmAction();
+      document.getElementById('confirm-yes-btn').onclick = async () => {
+        if (pendingConfirmAction) await pendingConfirmAction();
         closeConfirmModal();
       };
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
 
-    function closeConfirmModal() {
+    window.closeConfirmModal = function () {
       const modal = document.getElementById('confirm-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       pendingConfirmAction = null;
-    }
+    };
 
     // ==========================================
     // EXPORT & IMPORT JSON BACKUP
     // ==========================================
-    function exportLibrary() {
+    window.exportLibrary = function () {
       const dataStr = JSON.stringify(games, null, 2);
       const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -916,28 +1036,36 @@
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
       showToast('Library exported as JSON backup!');
-    }
+    };
 
-    function importLibrary(event) {
+    window.importLibrary = function (event) {
+      if (!isAdmin) return;
       const file = event.target.files[0];
       if (!file) return;
 
       const reader = new FileReader();
-      reader.onload = function (e) {
+      reader.onload = async function (e) {
         try {
           const imported = JSON.parse(e.target.result);
           if (!Array.isArray(imported)) throw new Error('Invalid format');
-          games = imported;
-          persistGames();
-          renderAll();
-          showToast(`Imported ${games.length} games successfully!`);
+
+          const batch = writeBatch(db);
+          imported.forEach((item, idx) => {
+            const docId = item.id || `game-${Date.now()}-${idx}`;
+            const { id, ...cleanData } = item;
+            batch.set(doc(db, 'games', docId), cleanData);
+          });
+          await batch.commit();
+
+          showToast(`Uploaded ${imported.length} games to cloud!`);
         } catch (err) {
-          showToast('Invalid JSON backup file.', 'error');
+          console.error(err);
+          showToast('Invalid JSON backup file or upload failed.', 'error');
         }
         event.target.value = '';
       };
       reader.readAsText(file);
-    }
+    };
 
     // ==========================================
     // UTILITIES (TOAST & XSS ESCAPING)
@@ -973,15 +1101,15 @@
         .replace(/'/g, '&#039;');
     }
 
-    // Close modals on Escape key
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeModal();
         closeConfirmModal();
+        closeLoginModal();
       }
     });
 
-    window.addEventListener('DOMContentLoaded', init);
+    updateFilterButtonStyles();
   </script>
 </body>
 </html>
